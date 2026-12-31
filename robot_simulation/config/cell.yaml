@@ -1,0 +1,39 @@
+# Layout of the simulated cell. Frame: the robot's base_link (underside of the base plate, Z up).
+# Belt height and width come from delta_description/config/delta_geometry.yaml.
+# After a change run scripts/generate_world.py.
+floor: -1.45
+frame:                            # post centre lines and ring heights, from the CAD model
+  x: 0.56
+  y: 0.46
+  profile: 0.08
+  top: 0.31
+  middle: -0.76
+  bottom: -1.35
+belt:
+  start: -1.30
+  end: 0.90
+  max_acceleration: 0.5           # m/s2
+camera:                           # colour and depth, looking straight down, outside the guard
+  position: [-0.85, 0.0, 0.0]
+  width: 640
+  height: 512
+  field_of_view: 0.75             # rad, along the belt
+  rate: 20                        # Hz
+bins:                             # inner size and centre; the floor is deep, items are dropped
+  size: [0.19, 0.135]
+  floor: -0.75
+  rim: -0.58
+  centers:
+    bin_1: [-0.105, 0.235]
+    bin_2: [0.105, 0.235]
+    bin_3: [0.0, -0.235]
+tray:                             # sits on bin_3 for packing
+  bin: bin_3
+  size: [0.215, 0.145]
+  floor: -0.570
+door:
+  hinge: [-0.52, -0.46]
+  width: 1.04
+  bottom: -0.70
+  top: -0.14
+  open_angle: 0.02                # rad at which the switch reports "open"

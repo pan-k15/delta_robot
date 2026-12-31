@@ -1,0 +1,16 @@
+# Item stream. The same seed and settings always give the same items in the same order.
+/**:
+  ros__parameters:
+    seed: 1
+    count: 0                      # stop after this many items; 0 = endless
+    rate: 0.8                     # items per second, on average
+    rate_jitter: 0.4              # +- share of the interval
+    min_gap: 0.03                 # m between the outlines of two items along the belt
+    start_x: -1.20                # m
+    max_y: 0.09                   # m, item centres are within +- this
+    max_yaw: 3.1416               # rad
+    classes: [red_box, green_cylinder, blue_box]
+    red_box: {shape: box, color: [0.80, 0.10, 0.08], weight: 1.0, size: [0.020, 0.080], height: [0.020, 0.080], mass: [0.020, 0.500]}
+    green_cylinder: {shape: cylinder, color: [0.10, 0.60, 0.15], weight: 1.0, size: [0.020, 0.080], height: [0.020, 0.080], mass: [0.020, 0.500]}
+    blue_box: {shape: box, color: [0.10, 0.20, 0.80], weight: 1.0, size: [0.020, 0.080], height: [0.020, 0.080], mass: [0.020, 0.500]}
+    # size = both sides of a box, drawn separately, or the diameter of a cylinder [m]

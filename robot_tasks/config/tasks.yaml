@@ -1,0 +1,42 @@
+# Settings of the vision, sorting and packing nodes and the HTTP API. See also tasks_sim.yaml.
+vision_node:
+  ros__parameters:
+    detector: classical           # see robot_tasks/detector.py for how to add another one
+    min_height: 0.010             # m above the belt that counts as an item
+    min_area: 2.0e-4              # m2 of the top face
+    # HSV ranges (OpenCV: hue 0-179) as low h s v, high h s v; a hue range may wrap around 0.
+    classes: [red_box, green_cylinder, blue_box, pack_box]
+    red_box: [170, 90, 40, 8, 255, 255]
+    green_cylinder: [45, 90, 40, 80, 255, 255]
+    blue_box: [100, 90, 40, 130, 255, 255]
+    pack_box: [18, 90, 40, 35, 255, 255]
+    round_classes: [green_cylinder]   # no yaw
+
+/**:
+  ros__parameters:                # the picker, shared by sorting and packing
+    # A camera cannot see the mass, so each class is moved as if it had its heaviest item [kg].
+    payload: {red_box: 0.5, green_cylinder: 0.5, blue_box: 0.5, pack_box: 0.06}
+    commit_time: 0.8              # s before an item reaches the zone in which its pick may start
+    min_sightings: 2              # images an item must be seen in
+    min_lift: 0.030               # m
+    max_lift: 0.16                # m, the zone ends at z = -0.300
+    neighbor_range: 0.50          # m in which other items on the belt must be cleared
+
+sort_picker:
+  ros__parameters:
+    class_to_bin: {red_box: bin_1, green_cylinder: bin_2, blue_box: bin_3}
+    drop_height: 0.005            # m above the belt at which the underside of the item is released
+
+tray_packer:
+  ros__parameters:
+    rows: 4                       # along y
+    cols: 6                       # along x
+    pitch: 0.035                  # m between slot centres
+    item_class: pack_box
+    num_trays: 5
+    release_height: 0.001         # m above the tray floor
+    settle_time: 0.5              # s before a full tray is measured and swapped
+
+mission_api:
+  ros__parameters:
+    host: 127.0.0.1               # use 0.0.0.0 to allow other computers; there is no login

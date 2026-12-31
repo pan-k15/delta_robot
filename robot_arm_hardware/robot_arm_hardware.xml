@@ -1,0 +1,6 @@
+<library path="delta_system">
+  <class name="robot_arm_hardware/DeltaSystem" type="robot_arm_hardware::DeltaSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Three arm axes and the tool axis of the delta, with homing, brakes, a workspace guard and a mock mode.</description>
+  </class>
+</library>

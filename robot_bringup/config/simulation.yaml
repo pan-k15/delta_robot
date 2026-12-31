@@ -1,0 +1,14 @@
+# Extra controller settings for Gazebo; read after controllers.yaml.
+/**:
+  ros__parameters:
+    use_sim_time: true
+controller_manager:
+  ros__parameters:
+    # The standard controllers on the exact step time, see robot_simulation/src/exact_time.cpp.
+    joint_state_broadcaster: {type: robot_simulation/SimJointStateBroadcaster}
+    arm_controller: {type: robot_simulation/SimTrajectoryController}
+gz_ros_control:
+  ros__parameters:
+    # Share of the position error removed per step. The default of 0.1 lags 10 ms behind, which is
+    # 5 mm at belt speed.
+    position_proportional_gain: 1.0

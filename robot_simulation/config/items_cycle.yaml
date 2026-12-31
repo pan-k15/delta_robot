@@ -1,0 +1,13 @@
+# Three 1 kg blocks for `benchmark cycle`.
+/**:
+  ros__parameters:
+    seed: 1
+    count: 3
+    rate: 2.0
+    rate_jitter: 0.0
+    min_gap: 0.06
+    start_x: -1.20
+    max_y: 0.001
+    max_yaw: 0.001
+    classes: [block]
+    block: {shape: box, color: [0.50, 0.50, 0.55], weight: 1.0, size: [0.060, 0.060], height: [0.040, 0.040], mass: [1.0, 1.0]}

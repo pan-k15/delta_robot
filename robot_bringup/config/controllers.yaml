@@ -1,0 +1,17 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000
+    joint_state_broadcaster: {type: joint_state_broadcaster/JointStateBroadcaster}
+    arm_controller: {type: joint_trajectory_controller/JointTrajectoryController}
+
+joint_state_broadcaster:
+  ros__parameters:
+    update_rate: 250   # Hz, for monitoring and RViz; the arms are controlled at the full rate
+
+arm_controller:
+  ros__parameters:
+    joints: [arm_1_joint, arm_2_joint, arm_3_joint, tool_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    interpolate_from_desired_state: true   # replace a trajectory mid-move without a jump
+    allow_nonzero_velocity_at_trajectory_end: false

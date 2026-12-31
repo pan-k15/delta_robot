@@ -1,0 +1,10 @@
+<library path="exact_time">
+  <class name="robot_simulation/SimTrajectoryController" type="robot_simulation::SimTrajectoryController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>joint_trajectory_controller on the exact step time.</description>
+  </class>
+  <class name="robot_simulation/SimJointStateBroadcaster" type="robot_simulation::SimJointStateBroadcaster"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>joint_state_broadcaster on the exact step time.</description>
+  </class>
+</library>

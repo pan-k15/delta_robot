@@ -1,0 +1,25 @@
+# Poses are the cup tip pose at the pick and place. For a moving-belt pick,
+# pick_pose.header.stamp is the detection time at which the pose was valid.
+geometry_msgs/PoseStamped pick_pose
+geometry_msgs/PoseStamped place_pose
+string item_id
+# Item mass [kg].
+float64 payload
+# Smallest side of the item's top face [m]; 0 = unknown, not checked.
+float64 item_width
+# Lift above the higher of the pick and place [m]; 0 = the planner's default.
+float64 lift
+bool pick_on_moving_belt
+---
+bool success
+FailureReason failure
+# Accepted goal to end of the place retreat [s].
+float64 cycle_time
+---
+uint8 PHASE_PLANNING=0
+uint8 PHASE_APPROACH=1
+uint8 PHASE_PICK=2
+uint8 PHASE_TRANSFER=3
+uint8 PHASE_PLACE=4
+uint8 PHASE_RETREAT=5
+uint8 phase

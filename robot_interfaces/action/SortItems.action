@@ -1,0 +1,18 @@
+ClassBin[] class_to_bin
+# Stop after this many items, or after this time. Zero means "no limit"; at least one must be set.
+uint32 item_count
+builtin_interfaces/Duration duration
+---
+bool success
+string message
+uint32 picked
+uint32 missed
+uint32 failed
+ReasonCount[] by_reason
+float64 picks_per_minute
+---
+uint32 picked
+uint32 missed
+uint32 failed
+ReasonCount[] by_reason
+float64 picks_per_minute

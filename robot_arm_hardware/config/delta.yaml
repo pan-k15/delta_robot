@@ -1,0 +1,31 @@
+# Drives, wiring and homing. Gear ratios are from the request; everything marked "commissioning" is a
+# placeholder to be measured on the real machine. Torque limits come from the geometry file.
+bus:
+  type: ethercat                  # CiA 402 drives, cyclic synchronous position, 1 kHz
+  interface: ""                   # network card, commissioning
+
+axes:                             # order: three arms, then the tool axis
+  arm_1_joint: {address: 1, gear_ratio: 10.0, direction: 1, counts_per_rev: 8388608, homing: stop_and_index, index_angle: -0.45, zero_offset: 0.0}
+  arm_2_joint: {address: 2, gear_ratio: 10.0, direction: 1, counts_per_rev: 8388608, homing: stop_and_index, index_angle: -0.38, zero_offset: 0.0}
+  arm_3_joint: {address: 3, gear_ratio: 10.0, direction: 1, counts_per_rev: 8388608, homing: stop_and_index, index_angle: -0.52, zero_offset: 0.0}
+  tool_joint: {address: 4, gear_ratio: 1.0, direction: 1, counts_per_rev: 8388608, homing: absolute, zero_counts: 0, zero_offset: 0.0}
+  # index_angle [rad], commissioning: joint angle of the first motor index pulse below the upper stop.
+  # zero_offset [rad], commissioning: added to the joint angle after homing.
+  # The tool axis has no hard stop, so it uses its absolute encoder: zero_counts, commissioning.
+
+homing:
+  speed: 0.2                      # rad/s at the arm
+  torque: 3.0                     # Nm at the arm while looking for the stop
+  stop_time: 0.05                 # s standing still at that torque = on the stop
+  stop_tolerance: 0.035           # rad between the measured and the expected stop angle
+  park: [0.0, 0.0, 0.0, 0.0]      # rad, inside the work zone; the arms go here after homing
+  park_speed: 0.4                 # rad/s
+
+safety:
+  zone_tolerance: 0.0002          # m, rounding allowed at the zone edge
+  max_following_error: 0.2        # rad, a larger error switches the drives off with the brakes on
+  brake_delay: 0.08               # s after a safety stop until the drives stop the arms themselves, if still moving
+  brake_release_time: 0.05        # s until a released brake is open
+
+mock:                             # only used with mock:=true
+  start: [0.15, 0.05, 0.10, 0.3]  # rad, where the arms hang at power-on

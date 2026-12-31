@@ -1,0 +1,127 @@
+<?xml version="1.0"?>
+<!-- Tree part of the delta, for RViz and robot_state_publisher. The closed chain is in sdf/delta.sdf.
+     delta_tf publishes base_link -> effector and draws the forearms. -->
+<robot name="delta" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="geometry_file" default="$(find delta_description)/config/delta_geometry.yaml"/>
+  <!-- ros2_control system plugin; empty = no ros2_control section. -->
+  <xacro:arg name="hardware_plugin" default=""/>
+  <!-- Only read by robot_arm_hardware/DeltaSystem. -->
+  <xacro:arg name="drive_file" default=""/>
+  <xacro:arg name="mock" default="false"/>
+  <xacro:arg name="vacuum_io" default="false"/>
+  <xacro:property name="hardware_plugin" value="$(arg hardware_plugin)"/>
+  <xacro:property name="cfg" value="${xacro.load_yaml('$(arg geometry_file)')}"/>
+  <xacro:property name="geo" value="${cfg['geometry']}"/>
+  <xacro:property name="jnt" value="${cfg['joints']}"/>
+  <xacro:property name="drv" value="${cfg['drive_limits']}"/>
+  <xacro:property name="mas" value="${cfg['masses']}"/>
+
+  <material name="aluminium"><color rgba="0.75 0.77 0.80 1"/></material>
+  <material name="carbon"><color rgba="0.08 0.08 0.09 1"/></material>
+  <material name="silicone"><color rgba="0.18 0.50 0.82 1"/></material>
+
+  <xacro:macro name="body" params="part">
+    <inertial>
+      <origin xyz="${mas[part]['com'][0]} ${mas[part]['com'][1]} ${mas[part]['com'][2]}"/>
+      <mass value="${mas[part]['mass']}"/>
+      <inertia ixx="${mas[part]['inertia'][0]}" iyy="${mas[part]['inertia'][1]}"
+               izz="${mas[part]['inertia'][2]}" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="part_mesh" params="mesh colour">
+    <visual>
+      <geometry>
+        <mesh filename="package://delta_description/meshes/${mesh}.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="${colour}"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- Massless root: KDL does not support inertia on the root link. -->
+  <link name="base_link"/>
+  <link name="base_plate">
+    <xacro:body part="base_plate"/>
+    <xacro:part_mesh mesh="base_plate" colour="aluminium"/>
+  </link>
+  <joint name="base_plate_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_plate"/>
+  </joint>
+
+  <xacro:macro name="arm" params="i">
+    <xacro:property name="az" value="${geo['arm_azimuths'][i]}"/>
+    <link name="arm_${i + 1}">
+      <xacro:body part="upper_arm"/>
+      <xacro:part_mesh mesh="upper_arm" colour="carbon"/>
+    </link>
+    <joint name="${jnt['arm_names'][i]}" type="revolute">
+      <parent link="base_link"/>
+      <child link="arm_${i + 1}"/>
+      <origin xyz="${geo['base_radius'] * cos(az)} ${geo['base_radius'] * sin(az)} ${geo['motor_axis_height']}"
+              rpy="0 0 ${az}"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${jnt['arm_lower']}" upper="${jnt['arm_upper']}"
+             effort="${drv['arm']['torque_peak']}" velocity="${drv['arm']['velocity']}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:arm i="0"/>
+  <xacro:arm i="1"/>
+  <xacro:arm i="2"/>
+
+  <!-- Floating chain: robot_state_publisher leaves this transform to delta_tf. -->
+  <link name="effector">
+    <xacro:body part="effector"/>
+    <xacro:part_mesh mesh="effector" colour="aluminium"/>
+  </link>
+  <joint name="effector_joint" type="floating">
+    <parent link="base_link"/>
+    <child link="effector"/>
+  </joint>
+  <link name="tool_link">
+    <xacro:body part="tool"/>
+    <xacro:part_mesh mesh="tool_flange" colour="aluminium"/>
+    <xacro:part_mesh mesh="vacuum_cup" colour="silicone"/>
+  </link>
+  <joint name="${jnt['tool_name']}" type="revolute">
+    <parent link="effector"/>
+    <child link="tool_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="${jnt['tool_lower']}" upper="${jnt['tool_upper']}"
+           effort="${drv['tool']['torque_peak']}" velocity="${drv['tool']['velocity']}"/>
+  </joint>
+  <link name="cup_tip"/>
+  <joint name="cup_tip_joint" type="fixed">
+    <parent link="tool_link"/>
+    <child link="cup_tip"/>
+    <origin xyz="0 0 ${-geo['tool_length']}"/>
+  </joint>
+
+  <xacro:macro name="controlled_joint" params="name lower upper">
+    <joint name="${name}">
+      <command_interface name="position">
+        <param name="min">${lower}</param>
+        <param name="max">${upper}</param>
+      </command_interface>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+  <xacro:if value="${hardware_plugin != ''}">
+    <ros2_control name="delta" type="system">
+      <hardware>
+        <plugin>${hardware_plugin}</plugin>
+        <xacro:if value="${hardware_plugin == 'robot_arm_hardware/DeltaSystem'}">
+          <param name="geometry_file">$(arg geometry_file)</param>
+          <param name="drive_file">$(arg drive_file)</param>
+          <param name="mock">$(arg mock)</param>
+          <param name="vacuum_io">$(arg vacuum_io)</param>
+        </xacro:if>
+      </hardware>
+      <xacro:controlled_joint name="${jnt['arm_names'][0]}" lower="${jnt['arm_lower']}" upper="${jnt['arm_upper']}"/>
+      <xacro:controlled_joint name="${jnt['arm_names'][1]}" lower="${jnt['arm_lower']}" upper="${jnt['arm_upper']}"/>
+      <xacro:controlled_joint name="${jnt['arm_names'][2]}" lower="${jnt['arm_lower']}" upper="${jnt['arm_upper']}"/>
+      <xacro:controlled_joint name="${jnt['tool_name']}" lower="${jnt['tool_lower']}" upper="${jnt['tool_upper']}"/>
+    </ros2_control>
+  </xacro:if>
+</robot>

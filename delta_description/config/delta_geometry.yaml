@@ -1,0 +1,67 @@
+# Single source of the Delta Picker geometry (SI units: m, kg, rad).
+# Frame: origin at the centre of the base plate's underside, X along arm 1, Z up.
+# Joint angle: 0 = upper arm horizontal pointing outward, positive = downward.
+geometry:
+  base_radius: 0.150
+  effector_radius: 0.050
+  upper_arm_length: 0.250
+  forearm_length: 0.550
+  rod_spacing: 0.060
+  motor_axis_height: 0.145        # motor axes above the base plate underside
+  tool_length: 0.055              # effector ball-joint plane to cup tip
+  arm_azimuths: [0.0, 2.0943951023931953, 4.1887902047863905]
+
+joints:
+  arm_names: [arm_1_joint, arm_2_joint, arm_3_joint]
+  tool_name: tool_joint
+  arm_lower: -0.6981317007977318  # -40 deg, upper hard stop
+  arm_upper: 1.7453292519943295   # +100 deg, lower hard stop
+  tool_lower: -3.141592653589793
+  tool_upper: 3.141592653589793
+  ball_joint_max: 0.6108652381980153  # 35 deg, forearm out of its arm's plane
+
+# PROVISIONAL: approved by the user as placeholders, not from a datasheet. Any result that depends on
+# them is provisional too. Values are at the joint, after the gearbox. Basis: a generic 400 W servo
+# (1.27 Nm rated, 3.8 Nm peak) with 1:10 at 95 % for the arms, a generic 200 W servo
+# (0.64 Nm rated, 1.9 Nm peak) driving the tool axis directly.
+drive_limits:
+  provisional: true
+  arm:
+    velocity: 37.0                # rad/s (3530 rpm at the motor)
+    acceleration: 600.0           # rad/s2
+    jerk: 30000.0                 # rad/s3 (20 ms to full acceleration)
+    torque_rated: 12.0            # Nm
+    torque_peak: 36.0             # Nm
+  tool:
+    velocity: 31.4                # rad/s
+    acceleration: 600.0
+    jerk: 30000.0
+    torque_rated: 0.64
+    torque_peak: 1.9
+
+# PROVISIONAL grip model: acceleration is lowered for heavier items so the cup keeps hold of them.
+vacuum:
+  provisional: true
+  cup_diameter: 0.030
+  pressure: 60000.0               # Pa below ambient
+  safety_factor: 1.5
+  friction: 0.5
+
+# Measured in the CAD model. Inertia is about the centre of mass, along the link axes.
+masses:
+  base_plate: {mass: 5.9231, com: [0.0, 0.0, 0.03031], inertia: [0.11151, 0.11151, 0.19303]}
+  upper_arm: {mass: 0.28739, com: [0.10288, 0.0, 0.0], inertia: [5.9722e-5, 2.8999e-3, 2.9108e-3]}
+  forearm_rod: {mass: 0.08938, com: [0.0, 0.00186, -0.275], inertia: [3.7049e-3, 3.7046e-3, 3.6713e-6]}
+  effector: {mass: 0.18729, com: [0.0, 0.0, 0.0], inertia: [1.8694e-4, 1.8694e-4, 3.7074e-4]}
+  ball_stud: 0.0145               # half of one effector stud pair; included in the effector mass
+  tool: {mass: 0.04216, com: [0.0, 0.0, -0.01491], inertia: [9.217e-6, 9.217e-6, 4.959e-6]}  # flange + cup
+
+work_zone:                        # cup tip positions
+  radius: 0.315
+  top: -0.300
+  bottom: -0.550
+
+conveyor:
+  direction: 0.0                  # rad, travel direction about Z; the belt runs under the centre
+  belt_top: -0.550                # 0.900 m above the floor
+  belt_width: 0.300

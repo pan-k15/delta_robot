@@ -1,0 +1,14 @@
+uint32 tray_rows
+uint32 tray_cols
+string item_class
+uint32 num_trays
+---
+bool success
+string message
+uint32 trays_filled
+PlacementResult[] placements
+---
+# Zero-based tray and slot in progress.
+uint32 tray
+uint32 row
+uint32 col

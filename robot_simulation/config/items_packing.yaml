@@ -1,0 +1,15 @@
+# Item stream for tray packing: small blocks that fit the 35 mm slots, and some other items between
+# them that must be left alone.
+/**:
+  ros__parameters:
+    seed: 1
+    count: 0
+    rate: 1.2
+    rate_jitter: 0.3
+    min_gap: 0.03
+    start_x: -1.20
+    max_y: 0.09
+    max_yaw: 3.1416
+    classes: [pack_box, red_box]
+    pack_box: {shape: box, color: [0.90, 0.65, 0.05], weight: 9.0, size: [0.031, 0.033], height: [0.020, 0.030], mass: [0.020, 0.060]}
+    red_box: {shape: box, color: [0.80, 0.10, 0.08], weight: 1.0, size: [0.030, 0.060], height: [0.020, 0.040], mass: [0.020, 0.200]}

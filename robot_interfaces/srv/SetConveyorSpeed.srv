@@ -1,0 +1,5 @@
+# Belt speed [m/s], 0 to 0.5.
+float64 speed
+---
+bool success
+string message

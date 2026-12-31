@@ -1,0 +1,18 @@
+/**:
+  ros__parameters:
+    max_speed: 5.0            # m/s at the cup tip (first bring-up)
+    max_acceleration: 50.0    # m/s2, lowered per item by the grip model
+    max_jerk: 7500.0          # m/s3, lowered per move by the joint limits
+    lift: 0.025               # m, default lift of the gate
+    blend: 0.5                # share of the lift done before the sideways move may start, and left to
+                              # do straight down after it ends
+    pick_dwell: 0.020         # s on the item for the vacuum to build up
+    place_dwell: 0.015        # s for the vacuum to release
+    zone_margin: 0.003        # m kept from the zone edge on a moving belt
+    min_loaded_acceleration: 1.0  # m/s2; heavier items than allow this are rejected
+    loaded_tool_acceleration: 150.0  # rad/s2 of the tool axis while holding an item
+    planning_latency: 0.012   # s between planning and the start of the planned motion
+    vacuum_lead: 0.050        # s the vacuum is switched on before contact
+    max_tracking_error: 0.15  # rad, a larger joint error stops the motion
+    max_encoder_age: 0.1      # s
+    conveyor_direction: 0.0   # rad about Z, same as conveyor.direction in the geometry file

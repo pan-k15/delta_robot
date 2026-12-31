@@ -1,0 +1,8 @@
+# Only used in the simulation, after tasks.yaml.
+tray_packer:
+  ros__parameters:
+    placement_topic: cell/items   # true item poses, to measure how well the items are placed
+
+safety_monitor:
+  ros__parameters:
+    door_timeout: 1.0             # s without a door signal that counts as open; 0 = no door switch

@@ -1,0 +1,7 @@
+# Calibration of the overhead camera. Measure it again after moving the camera.
+image: {width: 640, height: 512}
+focal_length: [812.953, 812.953]    # px
+principal_point: [320.0, 256.0]   # px
+# Camera in the robot's base_link. Camera axes: x right in the image, y down, z away from the lens.
+position: [-0.85, 0.0, 0.0]       # m
+rotation: [3.14159265, 0.0, 0.0]  # rad, roll pitch yaw
